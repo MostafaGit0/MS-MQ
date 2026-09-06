@@ -2,411 +2,756 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F2F2F7">
 <title>The Nikah Questions Game</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
-  --cream: #F5F2ED;
-  --warm-white: #FDFAF6;
-  --blue: #5B9EBA;
-  --blue-light: #D6EAF2;
-  --blue-dark: #3A7A96;
-  --green: #3A7A52;
-  --green-light: #C8E6D3;
-  --green-dark: #2A5C3C;
-  --gold: #B8965A;
-  --gold-light: #E8D8B8;
-  --text-dark: #1E1A14;
-  --text-mid: #4A4030;
-  --text-light: #8A7A64;
-  --card-bg: #FFFFFF;
-  --border: rgba(184,150,90,0.2);
+  --bg: #F2F2F7;
+  --bg-elevated: #FFFFFF;
+  --surface: #FFFFFF;
+  --fill: rgba(120,120,128,0.12);
+  --fill-strong: rgba(120,120,128,0.20);
+  --label: #1C1C1E;
+  --label-2: rgba(60,60,67,0.60);
+  --label-3: rgba(60,60,67,0.30);
+  --separator: rgba(60,60,67,0.16);
+  --blue: #007AFF;
+  --blue-tint: rgba(0,122,255,0.12);
+  --pink: #FF2D55;
+  --pink-tint: rgba(255,45,85,0.12);
+  --amber: #FF9500;
+  --nav-blur: rgba(242,242,247,0.72);
+  --scrim: rgba(0,0,0,0.32);
+  --r-tile: 13px;
+  --r-card: 16px;
+  --r-sheet: 22px;
+  --ease-sheet: cubic-bezier(0.32,0.72,0,1);
+  --ease-out: cubic-bezier(0.25,0.1,0.25,1);
+  --shadow-tile: 0 1px 2px rgba(0,0,0,0.05), 0 0 1px rgba(0,0,0,0.06);
+  --shadow-sheet: 0 24px 60px rgba(0,0,0,0.22);
 }
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --bg-elevated: #1C1C1E;
+    --surface: #1C1C1E;
+    --fill: rgba(120,120,128,0.24);
+    --fill-strong: rgba(120,120,128,0.36);
+    --label: #FFFFFF;
+    --label-2: rgba(235,235,245,0.60);
+    --label-3: rgba(235,235,245,0.30);
+    --separator: rgba(84,84,88,0.60);
+    --blue: #0A84FF;
+    --blue-tint: rgba(10,132,255,0.20);
+    --pink: #FF375F;
+    --pink-tint: rgba(255,55,95,0.20);
+    --amber: #FF9F0A;
+    --nav-blur: rgba(28,28,30,0.72);
+    --scrim: rgba(0,0,0,0.5);
+    --shadow-tile: none;
+  }
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
 body {
-  font-family: 'DM Sans', sans-serif;
-  background: var(--cream);
-  color: var(--text-dark);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", sans-serif;
+  background: var(--bg);
+  color: var(--label);
   min-height: 100vh;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-size: 17px;
+  line-height: 1.45;
 }
 
-header {
+button, input { font-family: inherit; }
+
+/* ---------- Navigation ---------- */
+
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
   display: flex;
   align-items: center;
-  justify-content: center;
-  position: relative;
-  padding: 1.8rem 1.5rem 1.2rem;
-  border-bottom: 1px solid var(--border);
-  background: var(--warm-white);
+  justify-content: space-between;
+  gap: 1rem;
+  padding: max(0.7rem, env(safe-area-inset-top)) 1.1rem 0.7rem;
+  background: var(--nav-blur);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.nav-btn {
+  background: none;
+  border: none;
+  color: var(--blue);
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  padding: 0.25rem 0;
+  transition: opacity 0.15s var(--ease-out);
+}
+.nav-btn:active { opacity: 0.35; }
+
+.page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1.4rem 1.1rem 4rem;
 }
 
 h1 {
-  font-size: clamp(1.4rem, 3.5vw, 2.2rem);
-  font-weight: 600;
-  color: var(--text-dark);
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  text-align: center;
+  font-size: clamp(30px, 6vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.026em;
+  line-height: 1.08;
+  margin-bottom: 1.1rem;
 }
 
-.checkpoint-btn {
-  position: absolute;
-  left: 1.2rem;
-  top: 50%;
-  transform: translateY(-50%);
-  padding: 0.45rem 0.9rem;
-  background: var(--text-dark);
-  color: var(--gold-light);
-  border: none;
-  border-radius: 7px;
-  font-family: 'DM Sans', sans-serif;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  cursor: pointer;
-  transition: all 0.18s ease;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.checkpoint-btn:hover { background: var(--green-dark); color: white; }
+/* ---------- Players ---------- */
 
 .players-bar {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 1.5rem;
-  padding: 0.85rem 1.5rem;
-  background: var(--warm-white);
-  border-bottom: 1px solid var(--border);
+  gap: 0.35rem;
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 0.28rem;
+  margin-bottom: 1.9rem;
+  max-width: 420px;
 }
 
 .player-label {
+  flex: 1;
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  font-size: 0.82rem;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 9px;
+  font-size: 15px;
   font-weight: 500;
-  color: var(--text-mid);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  color: var(--label-2);
+  background: transparent;
+  transition: background 0.28s var(--ease-out), color 0.28s var(--ease-out);
+}
+
+.player-label.on {
+  background: var(--surface);
+  color: var(--label);
+  font-weight: 600;
+  box-shadow: var(--shadow-tile);
 }
 
 .player-dot {
-  width: 13px;
-  height: 13px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  border: 2px solid currentColor;
-  transition: all 0.25s ease;
   flex-shrink: 0;
+  transition: transform 0.28s var(--ease-sheet);
 }
-
-.player-dot.blue { border-color: var(--blue); background: var(--blue-light); }
-.player-dot.green { border-color: var(--green); background: var(--green-light); }
-.player-dot.active-blue { background: var(--blue); border-color: var(--blue); }
-.player-dot.active-green { background: var(--green); border-color: var(--green); }
+.player-dot.p1 { background: var(--blue); }
+.player-dot.p2 { background: var(--pink); }
+.player-label.on .player-dot { transform: scale(1.35); }
 
 .players-divider {
-  font-size: 0.7rem;
-  color: var(--text-light);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-size: 13px;
+  color: var(--label-3);
+  padding: 0 0.1rem;
 }
 
-.board-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 1.2rem 1rem 3rem;
-}
+/* ---------- Board ---------- */
 
 .categories-grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 0.9rem;
+  gap: 1.1rem 0.85rem;
+  align-items: start;
 }
 
-.category-column {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
+.category-column { display: flex; flex-direction: column; }
 
 .category-header {
-  background: var(--text-dark);
-  color: var(--gold-light);
-  font-size: 0.72rem;
+  font-size: 13px;
   font-weight: 600;
-  text-align: center;
-  padding: 0.8rem 0.5rem;
-  border-radius: 8px;
-  letter-spacing: 0.03em;
+  letter-spacing: -0.006em;
+  color: var(--label-2);
   line-height: 1.35;
-  min-height: 60px;
+  padding: 0 0.3rem 0.5rem;
+  min-height: 2.6rem;
+}
+
+.tile-stack {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  text-transform: uppercase;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: var(--r-card);
+  overflow: hidden;
+  box-shadow: var(--shadow-tile);
 }
 
 .question-card {
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  text-align: center;
-  padding: 0.85rem 0.4rem;
-  cursor: pointer;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--blue-dark);
-  transition: all 0.18s ease;
-  min-height: 50px;
+  position: relative;
+  border: none;
+  background: transparent;
+  color: var(--blue);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  min-height: 46px;
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
+  cursor: pointer;
+  transition: background 0.16s var(--ease-out), transform 0.16s var(--ease-sheet);
 }
 
-.question-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(91,158,186,0.45);
-  background: #F0F7FB;
-}
-
-.question-card.used {
-  background: #EEEBE6;
-  border-color: transparent;
-}
-
-.question-card.used .card-num {
-  visibility: hidden;
-}
-
-.question-card.used::after {
-  content: '✓';
+.question-card + .question-card::before {
+  content: '';
   position: absolute;
-  font-size: 1rem;
-  color: var(--green);
-  font-family: sans-serif;
+  top: 0;
+  left: 12px;
+  right: 12px;
+  height: 0.5px;
+  background: var(--separator);
 }
 
-.question-card.used:hover {
-  background: #E8E4DE;
-  border-color: rgba(58,122,82,0.3);
-  transform: translateY(-2px);
+.question-card:hover { background: var(--fill); }
+.question-card:active { background: var(--fill-strong); transform: scale(0.975); }
+.question-card:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+
+.question-card.used { color: var(--label-3); }
+.question-card.used .card-num { visibility: hidden; }
+.question-card.used::after {
+  content: '';
+  position: absolute;
+  width: 15px;
+  height: 8px;
+  border-left: 2px solid var(--label-3);
+  border-bottom: 2px solid var(--label-3);
+  border-radius: 1px;
+  transform: rotate(-45deg) translateY(-2px);
 }
+
+.card-flag {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--amber);
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+/* ---------- Sheets ---------- */
 
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(30,26,20,0.5);
+  z-index: 500;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 500;
+  padding: 1.2rem;
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.22s ease;
-  padding: 1rem;
+  transition: opacity 0.3s var(--ease-sheet);
 }
-
-.modal-overlay.open {
-  opacity: 1;
-  pointer-events: all;
-}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
 
 .modal {
-  background: var(--warm-white);
-  border-radius: 14px;
-  max-width: 560px;
-  width: 100%;
-  max-height: 88vh;
-  overflow-y: auto;
-  padding: 1.8rem 1.8rem 1.4rem;
-  transform: translateY(14px);
-  transition: transform 0.26s ease, opacity 0.22s ease;
-  opacity: 0;
   position: relative;
+  width: 100%;
+  max-width: 540px;
+  max-height: 86vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--bg-elevated);
+  border-radius: var(--r-sheet);
+  box-shadow: var(--shadow-sheet);
+  padding: 1.9rem 1.7rem 1.5rem;
+  transform: scale(0.94);
+  opacity: 0;
+  transition: transform 0.42s var(--ease-sheet), opacity 0.26s var(--ease-out);
 }
+.modal-overlay.open .modal { transform: scale(1); opacity: 1; }
 
-.modal-overlay.open .modal {
-  transform: translateY(0);
-  opacity: 1;
+.modal-close {
+  position: absolute;
+  top: 1.05rem;
+  right: 1.05rem;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--label-2);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.16s var(--ease-out);
 }
+.modal-close:hover { background: var(--fill-strong); }
+
+.grabber { display: none; }
 
 .modal-category-tag {
-  font-size: 0.7rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--gold);
+  display: inline-block;
+  font-size: 13px;
   font-weight: 600;
-  margin-bottom: 0.75rem;
+  letter-spacing: -0.006em;
+  color: var(--label-2);
+  background: var(--fill);
+  padding: 0.28rem 0.7rem;
+  border-radius: 20px;
+  margin-bottom: 1rem;
 }
 
 .modal-question {
-  font-size: clamp(1rem, 2.6vw, 1.2rem);
-  line-height: 1.65;
-  color: var(--text-dark);
-  margin-bottom: 1.6rem;
-  font-weight: 400;
+  font-size: clamp(19px, 2.4vw, 22px);
+  line-height: 1.4;
+  letter-spacing: -0.019em;
+  font-weight: 500;
+  margin-bottom: 1.2rem;
+  max-width: 40ch;
 }
 
+.idk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-bottom: 1.5rem;
+  min-height: 34px;
+}
+
+.idk-confirm {
+  font-size: 14px;
+  color: var(--label-2);
+  letter-spacing: -0.01em;
+  flex: 1;
+}
+
+.idk-btn {
+  flex-shrink: 0;
+  padding: 0.42rem 1rem;
+  border: none;
+  border-radius: 20px;
+  background: var(--fill);
+  color: var(--label);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background 0.16s var(--ease-out), transform 0.16s var(--ease-sheet);
+}
+.idk-btn:hover { background: var(--fill-strong); }
+.idk-btn:active { transform: scale(0.94); }
+
 .spinner-section {
-  border-top: 1px solid var(--border);
-  padding-top: 1.1rem;
+  border-top: 0.5px solid var(--separator);
+  padding-top: 1.4rem;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.85rem;
+  gap: 1rem;
 }
 
 .lights-row {
   display: flex;
   align-items: center;
-  gap: 1.1rem;
+  gap: 1.3rem;
 }
 
-.light-orb {
-  width: 48px;
-  height: 48px;
+.orb {
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
-  border: 2.5px solid currentColor;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.58rem;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  transition: all 0.25s ease;
+  letter-spacing: -0.01em;
+  transition: transform 0.42s var(--ease-sheet), background 0.3s var(--ease-out), color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
 }
-
-.light-orb.blue-orb { color: var(--blue); background: var(--blue-light); }
-.light-orb.green-orb { color: var(--green); background: var(--green-light); }
-.light-orb.lit-blue { background: var(--blue); color: white; border-color: var(--blue); }
-.light-orb.lit-green { background: var(--green); color: white; border-color: var(--green); }
+.orb.p1 { background: var(--blue-tint); color: var(--blue); }
+.orb.p2 { background: var(--pink-tint); color: var(--pink); }
+.orb.lit.p1 { background: var(--blue); color: #fff; transform: scale(1.09); box-shadow: 0 6px 20px rgba(0,122,255,0.35); }
+.orb.lit.p2 { background: var(--pink); color: #fff; transform: scale(1.09); box-shadow: 0 6px 20px rgba(255,45,85,0.35); }
 
 @keyframes spin-flicker {
-  0%, 100% { background: var(--blue); border-color: var(--blue); color: white; }
-  50% { background: var(--green); border-color: var(--green); color: white; }
+  0%, 100% { background: var(--blue); color: #fff; }
+  50% { background: var(--pink); color: #fff; }
 }
+.orb.spinning { animation: spin-flicker 0.18s steps(1) infinite; }
 
-.light-orb.spinning { animation: spin-flicker 0.17s ease infinite; }
-
-.spin-btn {
-  padding: 0.58rem 1.4rem;
-  background: var(--text-dark);
-  color: var(--gold-light);
+.btn-filled {
+  padding: 0.68rem 1.6rem;
   border: none;
-  border-radius: 7px;
-  font-family: 'DM Sans', sans-serif;
-  font-size: 0.8rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
+  border-radius: 22px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   cursor: pointer;
-  transition: all 0.18s ease;
-  text-transform: uppercase;
+  transition: transform 0.16s var(--ease-sheet), opacity 0.16s var(--ease-out);
 }
+.btn-filled:hover { opacity: 0.9; }
+.btn-filled:active { transform: scale(0.96); opacity: 0.8; }
+.btn-filled:disabled { opacity: 0.35; cursor: default; transform: none; }
 
-.spin-btn:hover { background: var(--green-dark); color: white; }
-.spin-btn:disabled { opacity: 0.4; cursor: default; }
+.btn-plain {
+  padding: 0.68rem 1.1rem;
+  border: none;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--blue);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background 0.16s var(--ease-out);
+}
+.btn-plain:hover { background: var(--fill); }
 
 .result-text {
-  font-size: 0.9rem;
-  color: var(--text-mid);
-  font-style: italic;
+  font-size: 15px;
+  color: var(--label-2);
+  letter-spacing: -0.01em;
   min-height: 1.3rem;
   text-align: center;
 }
 
-.modal-close {
-  position: absolute;
-  top: 1rem;
-  right: 1.1rem;
-  background: none;
+/* ---------- Idk sheet ---------- */
+
+.idk-overlay { z-index: 620; }
+.idk-modal { max-width: 380px; padding: 1.7rem 1.5rem 1.4rem; }
+
+.idk-preview {
+  font-size: 14px;
+  color: var(--label-2);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  margin-bottom: 1.3rem;
+  padding: 0.7rem 0.85rem;
+  background: var(--fill);
+  border-radius: 11px;
+}
+
+.idk-prompt {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.019em;
+  margin-bottom: 1.1rem;
+}
+
+.idk-choices { display: flex; gap: 0.65rem; }
+
+.choice-btn {
+  flex: 1;
+  padding: 0.9rem 0.5rem;
   border: none;
-  font-size: 1.25rem;
-  color: var(--text-light);
+  border-radius: 13px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   cursor: pointer;
-  line-height: 1;
+  transition: transform 0.16s var(--ease-sheet), filter 0.16s var(--ease-out);
+}
+.choice-btn.p1 { background: var(--blue-tint); color: var(--blue); }
+.choice-btn.p2 { background: var(--pink-tint); color: var(--pink); }
+.choice-btn:hover { filter: brightness(0.97); }
+.choice-btn:active { transform: scale(0.96); }
+
+.name-input,
+.email-input {
+  width: 100%;
+  padding: 0.85rem 0.95rem;
+  border: none;
+  border-radius: 12px;
+  background: var(--fill);
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  color: var(--label);
+  margin-bottom: 0.9rem;
+}
+.name-input::placeholder,
+.email-input::placeholder { color: var(--label-3); }
+.name-input:focus,
+.email-input:focus { outline: 2px solid var(--blue); outline-offset: 0; }
+
+.field-error {
+  font-size: 14px;
+  color: var(--pink);
+  letter-spacing: -0.01em;
+  margin: -0.5rem 0 0.8rem;
+  min-height: 1.1rem;
 }
 
-.modal-close:hover { color: var(--text-dark); }
+.idk-actions { display: flex; gap: 0.4rem; justify-content: flex-end; }
 
-footer {
+/* ---------- Recap sheet ---------- */
+
+.recap-overlay { z-index: 700; }
+.recap-modal { max-width: 440px; }
+
+.recap-heading {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  margin-bottom: 1.3rem;
+}
+
+.tally-row {
+  display: flex;
+  flex-direction: column;
+  background: var(--fill);
+  border-radius: 13px;
+  overflow: hidden;
+  margin-bottom: 1.7rem;
+}
+
+.tally-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.tally-chip + .tally-chip::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 1rem;
+  right: 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.tally-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.tally-dot.p1 { background: var(--blue); }
+.tally-dot.p2 { background: var(--pink); }
+
+.tally-name { font-weight: 500; flex: 1; }
+
+.tally-count {
+  font-size: 16px;
+  color: var(--label-2);
+  white-space: nowrap;
+}
+
+.empty-state {
+  padding: 1.5rem 1.2rem;
   text-align: center;
-  padding: 1.4rem;
-  font-size: 0.76rem;
-  color: var(--text-light);
-  border-top: 1px solid var(--border);
+  color: var(--label-2);
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
 }
+
+.recap-email-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--label-2);
+  letter-spacing: -0.006em;
+  margin-bottom: 0.55rem;
+  padding-left: 0.2rem;
+}
+
+.recap-actions {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.recap-status {
+  flex: 1;
+  min-width: 140px;
+  font-size: 14px;
+  color: var(--label-2);
+  letter-spacing: -0.01em;
+  text-align: left;
+}
+
+/* ---------- Responsive ---------- */
 
 @media (max-width: 980px) {
-  .categories-grid { grid-template-columns: repeat(3, 1fr); gap: 0.7rem; }
+  .categories-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
 @media (max-width: 680px) {
-  .categories-grid { grid-template-columns: repeat(2, 1fr); gap: 0.7rem; }
-  .modal { padding: 1.4rem 1.2rem 1.1rem; }
-  .checkpoint-btn { font-size: 0.65rem; padding: 0.4rem 0.7rem; }
-}
+  .categories-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem 0.7rem; }
+  .nav-btn { font-size: 16px; }
+  .players-bar { max-width: none; }
 
-@media (max-width: 360px) {
-  .categories-grid { grid-template-columns: repeat(2, 1fr); gap: 0.55rem; }
+  .modal-overlay { align-items: flex-end; padding: 0; }
+  .modal {
+    max-width: none;
+    max-height: 92vh;
+    border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+    padding: 1.5rem 1.25rem calc(1.4rem + env(safe-area-inset-bottom));
+    transform: translateY(100%);
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .grabber {
+    display: block;
+    width: 36px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--label-3);
+    margin: -0.5rem auto 1rem;
+  }
+  .idk-modal, .recap-modal { max-width: none; }
 }
 
 @media (orientation: landscape) and (max-height: 500px) {
-  header { padding: 0.7rem 1.5rem 0.55rem; }
-  .board-container { padding: 0.7rem 0.8rem 1.2rem; }
-  .categories-grid { grid-template-columns: repeat(3, 1fr); gap: 0.55rem; }
-  .category-header { min-height: 48px; font-size: 0.64rem; padding: 0.5rem 0.35rem; }
-  .question-card { min-height: 40px; font-size: 0.9rem; padding: 0.55rem 0.3rem; }
-  .modal { max-height: 84vh; }
+  .page { padding: 1rem 1rem 2rem; }
+  h1 { font-size: 24px; margin-bottom: 0.8rem; }
+  .players-bar { margin-bottom: 1.1rem; }
+  .categories-grid { grid-template-columns: repeat(3, 1fr); gap: 0.8rem 0.6rem; }
+  .question-card { min-height: 38px; font-size: 16px; }
+  .modal { max-height: 90vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 </style>
 </head>
 <body>
 
-<header>
-  <button class="checkpoint-btn" onclick="loadCheckpoint()">&#8617; Resume Game</button>
+<nav>
+  <button class="nav-btn" onclick="loadCheckpoint()">Resume Game</button>
+  <button class="nav-btn" onclick="openRecap()">Recap for idk jawns</button>
+</nav>
+
+<div class="page">
   <h1>The Nikah Questions Game</h1>
-</header>
 
-<div class="players-bar">
-  <div class="player-label">
-    <div class="player-dot blue" id="dot-blue"></div>
-    Person 1
+  <div class="players-bar">
+    <div class="player-label" id="dot-row-p1">
+      <span class="player-dot p1"></span>
+      Person 1
+    </div>
+    <div class="players-divider">vs</div>
+    <div class="player-label" id="dot-row-p2">
+      <span class="player-dot p2"></span>
+      Person 2
+    </div>
   </div>
-  <div class="players-divider">vs</div>
-  <div class="player-label">
-    <div class="player-dot green" id="dot-green"></div>
-    Person 2
-  </div>
-</div>
 
-<div class="board-container">
   <div class="categories-grid" id="board"></div>
 </div>
 
+<!-- Question sheet -->
 <div class="modal-overlay" id="modal-overlay">
-  <div class="modal" id="modal">
+  <div class="modal">
+    <div class="grabber"></div>
     <button class="modal-close" onclick="closeModal()">&#215;</button>
     <div class="modal-category-tag" id="modal-category"></div>
     <div class="modal-question" id="modal-question"></div>
+    <div class="idk-row">
+      <div class="idk-confirm" id="idk-confirm"></div>
+      <button class="idk-btn" onclick="openIdk()">Idk</button>
+    </div>
     <div class="spinner-section">
       <div class="lights-row">
-        <div class="light-orb blue-orb" id="orb-blue">P1</div>
-        <button class="spin-btn" id="spin-btn" onclick="spinLight()">Spin</button>
-        <div class="light-orb green-orb" id="orb-green">P2</div>
+        <div class="orb p1" id="orb-p1">P1</div>
+        <button class="btn-filled" id="spin-btn" onclick="spinLight()">Spin</button>
+        <div class="orb p2" id="orb-p2">P2</div>
       </div>
       <div class="result-text" id="result-text"></div>
     </div>
   </div>
 </div>
 
+<!-- Idk sheet -->
+<div class="modal-overlay idk-overlay" id="idk-overlay">
+  <div class="modal idk-modal">
+    <div class="grabber"></div>
+    <button class="modal-close" onclick="closeIdk()">&#215;</button>
+    <div class="idk-preview" id="idk-preview"></div>
+
+    <div id="idk-step-1">
+      <div class="idk-prompt">Who didn't know the answer?</div>
+      <div class="idk-choices">
+        <button class="choice-btn p1" onclick="pickPlayer('P1')">Person 1</button>
+        <button class="choice-btn p2" onclick="pickPlayer('P2')">Person 2</button>
+      </div>
+    </div>
+
+    <div id="idk-step-2" style="display:none;">
+      <div class="idk-prompt" id="idk-name-prompt">What's their name?</div>
+      <input class="name-input" id="idk-name" type="text" placeholder="Name" autocomplete="off">
+      <div class="field-error" id="idk-error"></div>
+      <div class="idk-actions">
+        <button class="btn-plain" onclick="idkBack()">Back</button>
+        <button class="btn-filled" onclick="confirmIdk()">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recap sheet -->
+<div class="modal-overlay recap-overlay" id="recap-overlay">
+  <div class="modal recap-modal">
+    <div class="grabber"></div>
+    <button class="modal-close" onclick="closeRecap()">&#215;</button>
+    <div class="recap-heading">Recap for idk jawns</div>
+
+    <div class="tally-row" id="tally-row"></div>
+
+    <div class="recap-email-label">Send the sheet to</div>
+    <input class="email-input" id="recap-email" type="email" placeholder="name@email.com" autocomplete="email">
+
+    <div class="recap-actions">
+      <div class="recap-status" id="recap-status"></div>
+      <button class="btn-filled" onclick="sendRecap()">Send email</button>
+    </div>
+  </div>
+</div>
+
 <script>
+/* ------------------------------------------------------------------
+   EMAIL SETUP
+   Fill these three values in to send real email straight from the page
+   (free EmailJS account at emailjs.com). Leave them blank and the Send
+   button opens your mail app with the recap in the body instead.
+------------------------------------------------------------------- */
+const EMAIL_CONFIG = {
+  publicKey: '',
+  serviceId: '',
+  templateId: ''
+};
+
 const categories = [
   {
     name: "Faith & Practice",
@@ -548,6 +893,48 @@ const CHECKPOINT_OPEN = new Set([
 
 let activeCard = null;
 let activeCardWasAlreadyUsed = false;
+let activeCi = null;
+let activeQi = null;
+
+/* ---------------- Idk log ---------------- */
+
+const STORE_KEY = 'nikah-idk-log-v1';
+let idkLog = [];
+let pendingPlayer = null;
+const lastNames = { P1: '', P2: '' };
+
+function saveLog() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(idkLog)); } catch (e) { /* memory only */ }
+}
+
+function restoreLog() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) idkLog = JSON.parse(raw) || [];
+  } catch (e) { idkLog = []; }
+  idkLog.forEach(e => { if (e.player && e.name) lastNames[e.player] = e.name; });
+}
+
+function playerLabel(p) { return p === 'P1' ? 'Person 1' : 'Person 2'; }
+
+function refreshFlags() {
+  document.querySelectorAll('.card-flag').forEach(f => f.remove());
+  const counts = {};
+  idkLog.forEach(e => {
+    const key = `card-${e.ci}-${e.qi}`;
+    counts[key] = (counts[key] || 0) + 1;
+  });
+  Object.keys(counts).forEach(key => {
+    const card = document.getElementById(key);
+    if (!card) return;
+    const flag = document.createElement('span');
+    flag.className = 'card-flag';
+    flag.textContent = counts[key] > 1 ? '?' + counts[key] : '?';
+    card.appendChild(flag);
+  });
+}
+
+/* ---------------- Board ---------------- */
 
 function buildBoard() {
   const board = document.getElementById('board');
@@ -560,15 +947,19 @@ function buildBoard() {
     header.textContent = cat.name;
     col.appendChild(header);
 
+    const stack = document.createElement('div');
+    stack.className = 'tile-stack';
+
     cat.questions.forEach((q, qi) => {
-      const card = document.createElement('div');
+      const card = document.createElement('button');
       card.className = 'question-card';
       card.id = `card-${ci}-${qi}`;
       card.innerHTML = `<span class="card-num">${qi + 1}</span>`;
       card.onclick = () => openModal(ci, qi, card);
-      col.appendChild(card);
+      stack.appendChild(card);
     });
 
+    col.appendChild(stack);
     board.appendChild(col);
   });
 }
@@ -587,12 +978,20 @@ function loadCheckpoint() {
   });
 }
 
+function setActivePlayer(player) {
+  document.getElementById('dot-row-p1').classList.toggle('on', player === 'P1');
+  document.getElementById('dot-row-p2').classList.toggle('on', player === 'P2');
+}
+
 function openModal(ci, qi, cardEl) {
   activeCardWasAlreadyUsed = cardEl.classList.contains('used');
   activeCard = cardEl;
+  activeCi = ci;
+  activeQi = qi;
 
   document.getElementById('modal-category').textContent = categories[ci].name;
   document.getElementById('modal-question').textContent = categories[ci].questions[qi];
+  document.getElementById('idk-confirm').textContent = '';
   resetSpinner();
   document.getElementById('modal-overlay').classList.add('open');
 }
@@ -606,62 +1005,285 @@ function closeModal() {
   }
 
   activeCardWasAlreadyUsed = false;
-  document.getElementById('dot-blue').className = 'player-dot blue';
-  document.getElementById('dot-green').className = 'player-dot green';
+  activeCi = null;
+  activeQi = null;
+  setActivePlayer(null);
 }
 
 function resetSpinner() {
-  document.getElementById('orb-blue').className = 'light-orb blue-orb';
-  document.getElementById('orb-blue').textContent = 'P1';
-  document.getElementById('orb-green').className = 'light-orb green-orb';
-  document.getElementById('orb-green').textContent = 'P2';
+  const p1 = document.getElementById('orb-p1');
+  const p2 = document.getElementById('orb-p2');
+  p1.className = 'orb p1';
+  p1.textContent = 'P1';
+  p2.className = 'orb p2';
+  p2.textContent = 'P2';
   document.getElementById('result-text').textContent = '';
   document.getElementById('spin-btn').disabled = false;
 }
 
 function spinLight() {
   const btn = document.getElementById('spin-btn');
-  const orbBlue = document.getElementById('orb-blue');
-  const orbGreen = document.getElementById('orb-green');
+  const orbP1 = document.getElementById('orb-p1');
+  const orbP2 = document.getElementById('orb-p2');
   const resultText = document.getElementById('result-text');
 
   btn.disabled = true;
   resultText.textContent = '';
-  orbBlue.className = 'light-orb spinning';
-  orbGreen.className = 'light-orb spinning';
-  orbBlue.textContent = '?';
-  orbGreen.textContent = '?';
+  orbP1.className = 'orb spinning';
+  orbP2.className = 'orb spinning';
+  orbP1.textContent = '?';
+  orbP2.textContent = '?';
 
   const duration = 1400 + Math.random() * 1200;
-  const winner = Math.random() < 0.5 ? 'blue' : 'green';
+  const winner = Math.random() < 0.5 ? 'P1' : 'P2';
 
   setTimeout(() => {
-    orbBlue.className = 'light-orb blue-orb';
-    orbGreen.className = 'light-orb green-orb';
-    orbBlue.textContent = 'P1';
-    orbGreen.textContent = 'P2';
+    orbP1.className = 'orb p1';
+    orbP2.className = 'orb p2';
+    orbP1.textContent = 'P1';
+    orbP2.textContent = 'P2';
 
     setTimeout(() => {
-      if (winner === 'blue') {
-        orbBlue.className = 'light-orb lit-blue';
+      if (winner === 'P1') {
+        orbP1.className = 'orb p1 lit';
         resultText.textContent = 'Person 1 answers first';
-        document.getElementById('dot-blue').className = 'player-dot active-blue';
-        document.getElementById('dot-green').className = 'player-dot green';
       } else {
-        orbGreen.className = 'light-orb lit-green';
+        orbP2.className = 'orb p2 lit';
         resultText.textContent = 'Person 2 answers first';
-        document.getElementById('dot-green').className = 'player-dot active-green';
-        document.getElementById('dot-blue').className = 'player-dot blue';
       }
+      setActivePlayer(winner);
     }, 120);
   }, duration);
 }
 
-document.getElementById('modal-overlay').addEventListener('click', function(e) {
+/* ---------------- Idk flow ---------------- */
+
+function openIdk() {
+  if (activeCi === null || activeQi === null) return;
+  pendingPlayer = null;
+
+  const q = categories[activeCi].questions[activeQi];
+  document.getElementById('idk-preview').textContent =
+    categories[activeCi].name + ' · ' + (q.length > 110 ? q.slice(0, 110) + '…' : q);
+
+  document.getElementById('idk-step-1').style.display = '';
+  document.getElementById('idk-step-2').style.display = 'none';
+  document.getElementById('idk-error').textContent = '';
+  document.getElementById('idk-name').value = '';
+  document.getElementById('idk-overlay').classList.add('open');
+}
+
+function closeIdk() {
+  document.getElementById('idk-overlay').classList.remove('open');
+  pendingPlayer = null;
+}
+
+function pickPlayer(player) {
+  pendingPlayer = player;
+  document.getElementById('idk-name-prompt').textContent =
+    "What's " + playerLabel(player) + "'s name?";
+  document.getElementById('idk-step-1').style.display = 'none';
+  document.getElementById('idk-step-2').style.display = '';
+
+  const input = document.getElementById('idk-name');
+  input.value = lastNames[player] || '';
+  setTimeout(() => input.focus(), 60);
+}
+
+function idkBack() {
+  document.getElementById('idk-step-2').style.display = 'none';
+  document.getElementById('idk-step-1').style.display = '';
+  document.getElementById('idk-error').textContent = '';
+  pendingPlayer = null;
+}
+
+function confirmIdk() {
+  const input = document.getElementById('idk-name');
+  const name = input.value.trim();
+
+  if (!name) {
+    document.getElementById('idk-error').textContent = 'Add a name so the recap knows who this was.';
+    input.focus();
+    return;
+  }
+
+  lastNames[pendingPlayer] = name;
+
+  idkLog.push({
+    ci: activeCi,
+    qi: activeQi,
+    category: categories[activeCi].name,
+    question: categories[activeCi].questions[activeQi],
+    player: pendingPlayer,
+    name: name,
+    date: new Date().toISOString()
+  });
+
+  saveLog();
+  refreshFlags();
+
+  document.getElementById('idk-confirm').textContent =
+    'Logged: ' + name + ' didn\'t know this one.';
+  closeIdk();
+}
+
+document.getElementById('idk-name').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') confirmIdk();
+});
+
+/* ---------------- Recap ---------------- */
+
+function openRecap() {
+  renderRecap();
+  document.getElementById('recap-status').textContent = '';
+  document.getElementById('recap-overlay').classList.add('open');
+}
+
+function closeRecap() {
+  document.getElementById('recap-overlay').classList.remove('open');
+}
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
+
+function renderRecap() {
+  const tally = document.getElementById('tally-row');
+
+  if (!idkLog.length) {
+    tally.innerHTML = '<div class="empty-state">Open a question and hit Idk to start tracking who got stuck.</div>';
+    return;
+  }
+
+  const counts = {};
+  idkLog.forEach(e => {
+    const key = e.player + '|' + e.name;
+    counts[key] = (counts[key] || 0) + 1;
+  });
+
+  tally.innerHTML = Object.keys(counts).map(key => {
+    const [player, name] = key.split('|');
+    const cls = player === 'P1' ? 'p1' : 'p2';
+    const n = counts[key];
+    return `<div class="tally-chip"><span class="tally-dot ${cls}"></span>` +
+           `<span class="tally-name">${escapeHTML(name)}</span>` +
+           `<span class="tally-count">${n} ${n === 1 ? 'question' : 'questions'}</span></div>`;
+  }).join('');
+}
+
+function buildHTMLTable() {
+  const rows = idkLog.map(e => `
+    <tr>
+      <td style="padding:10px 12px;border-bottom:1px solid #E5E5EA;">${escapeHTML(playerLabel(e.player))}</td>
+      <td style="padding:10px 12px;border-bottom:1px solid #E5E5EA;font-weight:600;">${escapeHTML(e.name)}</td>
+      <td style="padding:10px 12px;border-bottom:1px solid #E5E5EA;">${escapeHTML(e.category)}</td>
+      <td style="padding:10px 12px;border-bottom:1px solid #E5E5EA;">${escapeHTML(e.question)}</td>
+    </tr>`).join('');
+
+  return `
+  <div style="font-family:-apple-system,Helvetica,Arial,sans-serif;color:#1C1C1E;background:#F2F2F7;padding:28px;">
+    <h2 style="margin:0 0 4px;font-size:22px;letter-spacing:-0.4px;">The Nikah Questions Game</h2>
+    <p style="margin:0 0 20px;color:#6C6C70;font-size:14px;">Recap of every question someone didn't know</p>
+    <table style="width:100%;border-collapse:collapse;background:#fff;font-size:14px;text-align:left;border-radius:12px;overflow:hidden;">
+      <thead>
+        <tr style="background:#1C1C1E;color:#fff;">
+          <th style="padding:11px 12px;font-weight:600;">Player</th>
+          <th style="padding:11px 12px;font-weight:600;">Name</th>
+          <th style="padding:11px 12px;font-weight:600;">Category</th>
+          <th style="padding:11px 12px;font-weight:600;">Question</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>`;
+}
+
+function buildPlainText() {
+  return idkLog.map((e, i) =>
+    `${i + 1}. ${e.name} (${playerLabel(e.player)}) — ${e.category}\n   ${e.question}`
+  ).join('\n\n');
+}
+
+function loadEmailJS() {
+  return new Promise((resolve, reject) => {
+    if (window.emailjs) return resolve();
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js';
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('script blocked'));
+    document.head.appendChild(s);
+  });
+}
+
+async function sendRecap() {
+  const status = document.getElementById('recap-status');
+  const email = document.getElementById('recap-email').value.trim();
+
+  if (!idkLog.length) {
+    status.textContent = 'Nothing to send yet.';
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    status.textContent = 'Enter a valid email address.';
+    document.getElementById('recap-email').focus();
+    return;
+  }
+
+  const configured = EMAIL_CONFIG.publicKey && EMAIL_CONFIG.serviceId && EMAIL_CONFIG.templateId;
+
+  if (!configured) {
+    const body = encodeURIComponent(
+      'Recap of every question someone didn\'t know:\n\n' + buildPlainText()
+    );
+    window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('Nikah Questions Game recap')}&body=${body}`;
+    status.textContent = 'Opened your mail app with the recap.';
+    return;
+  }
+
+  status.textContent = 'Sending…';
+  try {
+    await loadEmailJS();
+    window.emailjs.init({ publicKey: EMAIL_CONFIG.publicKey });
+    await window.emailjs.send(EMAIL_CONFIG.serviceId, EMAIL_CONFIG.templateId, {
+      to_email: email,
+      subject: 'Nikah Questions Game recap',
+      total: idkLog.length,
+      html_table: buildHTMLTable(),
+      plain_text: buildPlainText()
+    });
+    status.textContent = 'Sent to ' + email + '.';
+  } catch (err) {
+    console.error(err);
+    status.textContent = 'Send failed. Check the EmailJS keys at the top of the file.';
+  }
+}
+
+/* ---------------- Wiring ---------------- */
+
+document.getElementById('modal-overlay').addEventListener('click', function (e) {
   if (e.target === this) closeModal();
 });
 
+document.getElementById('idk-overlay').addEventListener('click', function (e) {
+  if (e.target === this) closeIdk();
+});
+
+document.getElementById('recap-overlay').addEventListener('click', function (e) {
+  if (e.target === this) closeRecap();
+});
+
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') return;
+  if (document.getElementById('recap-overlay').classList.contains('open')) return closeRecap();
+  if (document.getElementById('idk-overlay').classList.contains('open')) return closeIdk();
+  if (document.getElementById('modal-overlay').classList.contains('open')) closeModal();
+});
+
 buildBoard();
+restoreLog();
+refreshFlags();
 </script>
 </body>
 </html>
