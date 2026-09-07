@@ -79,6 +79,57 @@ h1 {
   letter-spacing: -0.018em;
 }
 
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+/* ---------- Mode toggle ---------- */
+
+.mode-toggle {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  background: var(--cream);
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+}
+
+.mode-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  height: calc(100% - 6px);
+  background: var(--text-dark);
+  border-radius: 6px;
+  transform: translateX(0);
+  transition: transform 0.42s var(--ease-land);
+}
+.mode-toggle[data-mode="gettoknow"] .mode-thumb { transform: translateX(100%); }
+
+.mode-btn {
+  position: relative;
+  z-index: 1;
+  background: none;
+  border: none;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-mid);
+  cursor: pointer;
+  transition: color 0.28s var(--ease-out), transform 0.12s var(--ease-press);
+}
+.mode-btn.on { color: var(--gold-light); }
+.mode-btn:active { transform: scale(0.97); }
+.mode-btn:focus-visible { outline: 2px solid var(--blue-dark); outline-offset: 3px; border-radius: 6px; }
+
 .recap-open-btn {
   flex-shrink: 0;
   padding: 0.55rem 1rem;
@@ -102,10 +153,12 @@ h1 {
 
 .categories-grid {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
   gap: 0.9rem;
   align-items: start;
 }
+.categories-grid[data-cols="6"] { grid-template-columns: repeat(6, 1fr); }
+.categories-grid[data-cols="5"] { grid-template-columns: repeat(5, 1fr); }
+.categories-grid[data-cols="4"] { grid-template-columns: repeat(4, 1fr); }
 
 .category-column { display: flex; flex-direction: column; gap: 0.5rem; }
 
@@ -440,7 +493,16 @@ h1 {
   font-weight: 600;
   letter-spacing: -0.012em;
   line-height: 1.2;
-  margin-bottom: 1.3rem;
+  margin-bottom: 0.35rem;
+}
+
+.recap-mode-note {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-light);
+  margin-bottom: 1.2rem;
 }
 
 .tally-row {
@@ -526,12 +588,15 @@ h1 {
 /* ---------- Responsive ---------- */
 
 @media (max-width: 980px) {
-  .categories-grid { grid-template-columns: repeat(3, 1fr); }
+  .categories-grid[data-cols] { grid-template-columns: repeat(3, 1fr); }
 }
 
 @media (max-width: 680px) {
-  .categories-grid { grid-template-columns: repeat(2, 1fr); gap: 0.7rem; }
+  .categories-grid[data-cols] { grid-template-columns: repeat(2, 1fr); gap: 0.7rem; }
   .page-head { align-items: stretch; flex-direction: column; gap: 0.9rem; }
+  .head-actions { flex-direction: column; align-items: stretch; gap: 0.6rem; }
+  .mode-toggle { width: 100%; }
+  .mode-btn { padding: 0.65rem 0.5rem; font-size: 0.72rem; }
   .recap-open-btn { width: 100%; padding: 0.75rem 1rem; font-size: 0.75rem; }
 
   .modal-overlay { align-items: flex-end; padding: 0; }
@@ -558,7 +623,7 @@ h1 {
   .page { padding: 1rem 1rem 2rem; }
   h1 { font-size: 1.3rem; }
   .page-head { padding-bottom: 0.8rem; margin-bottom: 1rem; }
-  .categories-grid { grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+  .categories-grid[data-cols] { grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
   .category-header { min-height: 46px; padding: 0.55rem 0.4rem; }
   .question-card { min-height: 42px; padding: 0.6rem 0.4rem; }
   .modal { max-height: 90vh; }
@@ -578,7 +643,7 @@ h1 {
   .orb.lit.p1, .orb.lit.p2 { transform: none; }
   .question-card:active, .question-card.pressed,
   .btn-filled:active, .btn-plain:active, .choice-btn:active,
-  .idk-btn:active, .modal-close:active, .recap-open-btn:active { transform: none; }
+  .idk-btn:active, .modal-close:active, .recap-open-btn:active, .mode-btn:active { transform: none; }
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -591,10 +656,17 @@ h1 {
 <div class="page">
   <div class="page-head">
     <h1>The Nikah Questions Game</h1>
-    <button class="recap-open-btn" id="recap-open-btn" onclick="openRecap()">Recap for idk jawns</button>
+    <div class="head-actions">
+      <div class="mode-toggle" id="mode-toggle" data-mode="marriage" role="tablist" aria-label="Question set">
+        <span class="mode-thumb" aria-hidden="true"></span>
+        <button class="mode-btn on" id="mode-marriage" role="tab" aria-selected="true" onclick="setMode('marriage')">Marriage</button>
+        <button class="mode-btn" id="mode-gettoknow" role="tab" aria-selected="false" onclick="setMode('gettoknow')">Get to Know</button>
+      </div>
+      <button class="recap-open-btn" id="recap-open-btn" onclick="openRecap()">Recap for idk jawns</button>
+    </div>
   </div>
 
-  <div class="categories-grid" id="board"></div>
+  <div class="categories-grid" id="board" data-cols="6"></div>
 </div>
 
 <!-- Question sheet -->
@@ -652,6 +724,7 @@ h1 {
     <div class="grabber"></div>
     <button class="modal-close" onclick="closeRecap()">&#215;</button>
     <div class="recap-heading">Recap for idk jawns</div>
+    <div class="recap-mode-note" id="recap-mode-note"></div>
 
     <div class="tally-row" id="tally-row"></div>
 
@@ -678,7 +751,13 @@ const EMAIL_CONFIG = {
   templateId: ''
 };
 
-const categories = [
+/* ------------------------------------------------------------------
+   Question sets
+   Two modes, each with its own board, its own crossed-off cards and
+   its own idk log. Switching modes never touches the other one.
+------------------------------------------------------------------- */
+
+const MARRIAGE_CATEGORIES = [
   {
     name: "Faith & Practice",
     questions: [
@@ -770,54 +849,96 @@ const categories = [
   }
 ];
 
-// Cards still OPEN (unanswered) from the screenshot checkpoint.
-// Categories: 0=Faith&Practice, 1=Family&Roles, 2=Modesty&Boundaries,
-//             3=Conflict&Comm, 4=Lifestyle&Vision, 5=Finances&Future
-// Question index is 0-based, so Q1=0, Q2=1, Q3=2, etc.
-// NOTE: All new questions added above the checkpoint line are automatically
-// open since they did not exist in the previous session.
-// The Resume Game button is gone; call loadCheckpoint() from the console
-// if you ever want to re-apply this state to the board.
+const GETTOKNOW_CATEGORIES = [
+  {
+    name: "Character & Quirks",
+    questions: [
+      "What's a compliment you get often that you don't actually believe?",
+      "Are you more likely to overthink a decision or make it too fast?",
+      "What are you genuinely good at that never comes up in normal conversation?",
+      "What is something you could talk about for hours if someone let you?",
+      "How do you act when you're stressed, and would someone watching even notice?",
+      "What is something you are surprisingly particular about?",
+      "What's a strong opinion you hold about something completely trivial?",
+      "Do you correct people when they're wrong about something small, or let it go?",
+      "What is your most controversial harmless opinion?",
+      "What's the fastest way to earn your respect, and the fastest way to lose it?",
+      "Are you the friend people come to for advice, for fun, or for honesty?",
+      "What's something you've changed your mind about in the last two years?"
+    ]
+  },
+  {
+    name: "Faith & Meaning",
+    questions: [
+      "What's an ayah or surah that hits differently for you, and when did that start?",
+      "What part of your deen came easy to you, and what part have you had to work at?",
+      "Who taught you the most about Islam without ever formally teaching you?",
+      "What's a reminder that actually changed how you handled a specific situation?",
+      "When your iman dips, what pulls you back?",
+      "What's a dua you've made so many times you know it in your own words?",
+      "What's something about Islam you misunderstood for years until it finally clicked?",
+      "Do you learn best from books, lectures, or people, and who are you listening to right now?",
+      "What's a moment where you felt Allah answered you in a way you didn't expect?",
+      "What's one thing you want to be better at by this time next year, deen wise?"
+    ]
+  },
+  {
+    name: "Loves & Grudges",
+    questions: [
+      "What's a small thing people do that you'll never stop finding annoying?",
+      "What's something everyone loves that you just don't get?",
+      "What have you rewatched or reread past the point of reason?",
+      "What's a food combination you would defend in court?",
+      "What's something you'll pay extra for without thinking, and something you refuse to pay for at all?",
+      "What's the place you always end up bringing people, and what made it that place?",
+      "What's a recommendation you'd make me try right now, and what happens if I hate it?"
+    ]
+  },
+  {
+    name: "Wildly Hypothetical",
+    questions: [
+      "We both get dropped in a city neither of us has been to, no plan. Who takes the lead?",
+      "You can hear one honest sentence from anyone. Who, and about what?",
+      "You become excellent at something you're currently bad at, but you lose something you're good at. What's the trade?",
+      "We can only communicate through voice notes for a month. Better or worse?",
+      "You find out you have a skill you never knew about. What do you hope it is?",
+      "What is a completely unnecessary purchase that would make you ridiculously happy?",
+      "What is something you really want to experience at least once in your life?",
+      "We swap lives for a week, full access, no explanations. What's the first thing you'd have to warn me about?"
+    ]
+  },
+  {
+    name: "Off the Record",
+    questions: [
+      "What's a friendship you lost that you still think about?",
+      "What makes you trust someone?",
+      "What will you regret at forty if you don't start now?",
+      "What's the last thing that got to you emotionally that you didn't show anyone?",
+      "What is something life has taught you that you wish you had learned earlier?",
+      "What have you forgiven someone for without ever telling them?",
+      "What makes you feel genuinely appreciated?"
+    ]
+  }
+];
 
-const CHECKPOINT_OPEN = new Set([
-  // Family & Roles: Q7, Q8 (index 6, 7) -- Q9, Q10 are new so open by default
-  'card-1-6',
-  'card-1-7',
-  'card-1-8',
-  'card-1-9',
-  // Modesty & Boundaries: Q3, Q6, Q7 (index 2, 5, 6) -- Q8, Q9 are new so open
-  'card-2-2',
-  'card-2-5',
-  'card-2-6',
-  'card-2-7',
-  'card-2-8',
-  // Conflict & Communication: Q1, Q3, Q5, Q6, Q8 (index 0, 2, 4, 5, 7)
-  // Q10, Q11, Q12 are new so open
-  'card-3-0',
-  'card-3-2',
-  'card-3-4',
-  'card-3-5',
-  'card-3-7',
-  'card-3-9',
-  'card-3-10',
-  'card-3-11',
-  // Lifestyle & Vision: Q3, Q5 (index 2, 4) -- Q9, Q10 are new so open
-  'card-4-2',
-  'card-4-4',
-  'card-4-8',
-  'card-4-9',
-  // Finances & Future: Q2, Q4, Q5, Q8 (index 1, 3, 4, 7)
-  // Q7 (index 6) is NOW marked used per latest instruction
-  // Q9 is new so open
-  'card-5-1',
-  'card-5-3',
-  'card-5-4',
-  'card-5-7',
-  'card-5-8',
-  // Faith & Practice: Q9, Q10 are new so open
-  'card-0-8',
-  'card-0-9',
-]);
+const MODES = {
+  marriage: {
+    label: 'Marriage',
+    storeKey: 'nikah-idk-log-v2',
+    categories: MARRIAGE_CATEGORIES
+  },
+  gettoknow: {
+    label: 'Get to Know',
+    storeKey: 'nikah-gettoknow-log-v1',
+    categories: GETTOKNOW_CATEGORIES
+  }
+};
+
+let mode = 'marriage';
+let categories = MODES[mode].categories;
+
+// crossed-off cards, kept per mode so switching back and forth is lossless
+const usedCards = { marriage: new Set(), gettoknow: new Set() };
 
 let activeCard = null;
 let activeCardWasAlreadyUsed = false;
@@ -989,23 +1110,27 @@ mmCompact.addEventListener('change', function () {
 
 /* ---------------- Idk log ---------------- */
 
-const STORE_KEY = 'nikah-idk-log-v2';
 // history reset: drop anything saved under the old key
 try { localStorage.removeItem('nikah-idk-log-v1'); } catch (e) { /* ignore */ }
-let idkLog = [];
+
+const logs = { marriage: [], gettoknow: [] };
+let idkLog = logs[mode];
 let pendingPlayer = null;
 const lastNames = { P1: '', P2: '' };
 
 function saveLog() {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(idkLog)); } catch (e) { /* memory only */ }
+  try { localStorage.setItem(MODES[mode].storeKey, JSON.stringify(idkLog)); } catch (e) { /* memory only */ }
 }
 
-function restoreLog() {
-  try {
-    const raw = localStorage.getItem(STORE_KEY);
-    if (raw) idkLog = JSON.parse(raw) || [];
-  } catch (e) { idkLog = []; }
-  idkLog.forEach(e => { if (e.player && e.name) lastNames[e.player] = e.name; });
+function restoreLogs() {
+  Object.keys(MODES).forEach(function (key) {
+    try {
+      const raw = localStorage.getItem(MODES[key].storeKey);
+      logs[key] = raw ? (JSON.parse(raw) || []) : [];
+    } catch (e) { logs[key] = []; }
+    logs[key].forEach(e => { if (e.player && e.name) lastNames[e.player] = e.name; });
+  });
+  idkLog = logs[mode];
 }
 
 function playerLabel(p) { return p === 'P1' ? 'Person 1' : 'Person 2'; }
@@ -1014,6 +1139,9 @@ function playerLabel(p) { return p === 'P1' ? 'Person 1' : 'Person 2'; }
 
 function buildBoard() {
   const board = document.getElementById('board');
+  board.innerHTML = '';
+  board.setAttribute('data-cols', String(categories.length));
+
   categories.forEach((cat, ci) => {
     const col = document.createElement('div');
     col.className = 'category-column';
@@ -1029,8 +1157,9 @@ function buildBoard() {
     cat.questions.forEach((q, qi) => {
       const card = document.createElement('button');
       card.className = 'question-card';
-      card.id = `card-${ci}-${qi}`;
+      card.id = `card-${mode}-${ci}-${qi}`;
       card.innerHTML = `<span class="card-num">${qi + 1}</span>`;
+      if (usedCards[mode].has(ci + '-' + qi)) card.classList.add('used');
       card.onclick = () => openModal(ci, qi, card);
       // highlight on pointer-down; release the highlight if the finger leaves
       card.addEventListener('pointerdown', () => card.classList.add('pressed'));
@@ -1045,18 +1174,33 @@ function buildBoard() {
   });
 }
 
-function loadCheckpoint() {
-  categories.forEach((cat, ci) => {
-    cat.questions.forEach((q, qi) => {
-      const cardId = `card-${ci}-${qi}`;
-      const card = document.getElementById(cardId);
-      if (!CHECKPOINT_OPEN.has(cardId)) {
-        card.classList.add('used');
-      } else {
-        card.classList.remove('used');
-      }
-    });
+/* ---------------- Mode switching ---------------- */
+
+function setMode(next) {
+  if (!MODES[next] || next === mode) return;
+
+  // leave nothing hanging open from the mode we're leaving
+  dismissSheet('idk-overlay');
+  dismissSheet('recap-overlay');
+  dismissSheet('modal-overlay');
+  pushSheet('modal-overlay', false);
+  activeCard = null;
+  activeCi = null;
+  activeQi = null;
+  pendingPlayer = null;
+
+  mode = next;
+  categories = MODES[mode].categories;
+  idkLog = logs[mode];
+
+  document.getElementById('mode-toggle').setAttribute('data-mode', mode);
+  Object.keys(MODES).forEach(function (key) {
+    const btn = document.getElementById('mode-' + key);
+    btn.classList.toggle('on', key === mode);
+    btn.setAttribute('aria-selected', key === mode ? 'true' : 'false');
   });
+
+  buildBoard();
 }
 
 function openModal(ci, qi, cardEl) {
@@ -1077,6 +1221,7 @@ function closeModal() {
 
   if (activeCard) {
     activeCard.classList.add('used');
+    if (activeCi !== null && activeQi !== null) usedCards[mode].add(activeCi + '-' + activeQi);
     activeCard = null;
   }
 
@@ -1226,9 +1371,10 @@ function escapeHTML(s) {
 
 function renderRecap() {
   const tally = document.getElementById('tally-row');
+  document.getElementById('recap-mode-note').textContent = MODES[mode].label + ' round';
 
   if (!idkLog.length) {
-    tally.innerHTML = '<div class="empty-state"> </div>';
+    tally.innerHTML = '<div class="empty-state">Open a question and hit Idk to start tracking who got stuck.</div>';
     return;
   }
 
@@ -1260,7 +1406,7 @@ function buildHTMLTable() {
   return `
   <div style="font-family:Helvetica,Arial,sans-serif;color:#1E1A14;background:#F5F2ED;padding:28px;">
     <h2 style="margin:0 0 4px;font-size:22px;letter-spacing:-0.4px;">The Nikah Questions Game</h2>
-    <p style="margin:0 0 20px;color:#8A7A64;font-size:14px;">Recap of every question someone didn't know</p>
+    <p style="margin:0 0 20px;color:#8A7A64;font-size:14px;">${escapeHTML(MODES[mode].label)} round &middot; every question someone didn't know</p>
     <table style="width:100%;border-collapse:collapse;background:#fff;font-size:14px;text-align:left;border-radius:10px;overflow:hidden;">
       <thead>
         <tr style="background:#1E1A14;color:#E8D8B8;">
@@ -1307,12 +1453,13 @@ async function sendRecap() {
   }
 
   const configured = EMAIL_CONFIG.publicKey && EMAIL_CONFIG.serviceId && EMAIL_CONFIG.templateId;
+  const subject = MODES[mode].label + ' round recap';
 
   if (!configured) {
     const body = encodeURIComponent(
       'Recap of every question someone didn\'t know:\n\n' + buildPlainText()
     );
-    window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('Nikah Questions Game recap')}&body=${body}`;
+    window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${body}`;
     status.textContent = 'Opened your mail app with the recap.';
     return;
   }
@@ -1323,7 +1470,7 @@ async function sendRecap() {
     window.emailjs.init({ publicKey: EMAIL_CONFIG.publicKey });
     await window.emailjs.send(EMAIL_CONFIG.serviceId, EMAIL_CONFIG.templateId, {
       to_email: email,
-      subject: 'Nikah Questions Game recap',
+      subject: subject,
       total: idkLog.length,
       html_table: buildHTMLTable(),
       plain_text: buildPlainText()
@@ -1357,7 +1504,7 @@ document.addEventListener('keydown', function (e) {
 });
 
 buildBoard();
-restoreLog();
+restoreLogs();
 </script>
 </body>
 </html>
